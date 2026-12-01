@@ -23,7 +23,7 @@
   <path d="M144 80 C138 66 150 58 144 45" fill="none" stroke="#C5B9AD" stroke-width="2.74" stroke-linecap="round" opacity="0.62"/>
   <!-- Scalloped ceramic saucer -->
   <ellipse cx="118" cy="188" rx="76" ry="22" fill="#F4ECDF" stroke="#342638" stroke-opacity="0.78" stroke-width="2.88"/>
-  <ellipse cx="118" cy="184" rx="64" ry="15" fill="#FAF5EA" stroke="#342638" stroke-opacity="0.78" stroke-width="1.5" stroke-opacity="0.28"/>
+  <ellipse cx="118" cy="184" rx="64" ry="15" fill="#FAF5EA" stroke="#342638" stroke-opacity="0.78" stroke-width="1.5"/>
   <ellipse cx="118" cy="184" rx="34" ry="8" fill="#DFD4C2"/>
   <!-- Ear handle on right -->
   <path d="M167 112 C198 110 202 156 164 160" fill="none" stroke="#342638" stroke-opacity="0.78" stroke-width="14" stroke-linecap="round"/>

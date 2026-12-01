@@ -83,7 +83,9 @@ private struct MeniscusGlowModifier: ViewModifier {
         let wrappedTime = ShaderTime.wrap(time, frozen: isFrozen)
         let clampedStrength = Float(max(strength, 0))
 
-        content.colorEffect(
+        // Flatten the layered Canvas figure before sampling its colors so the
+        // shader receives the face, wardrobe and liquid as one complete image.
+        content.drawingGroup(opaque: false).colorEffect(
             ShaderLibrary.meniscusGlowRect(
                 .boundingRect,
                 .float(wrappedTime),

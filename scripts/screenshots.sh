@@ -75,24 +75,73 @@ launch() {
     [ -f "$READY" ] && return 0
     sleep 1
   done
-  echo "  … $name never signalled ready"
+  echo "  ✗ $name never signalled ready within 90 seconds" >&2
+  return 1
+}
+
+# Compare image data rather than PNG metadata, which may vary between captures.
+# A stable image can still contain a visual defect; the screenshots need review.
+image_signature() {
+  python3 - "$1" <<'PY'
+import hashlib, struct, sys, zlib
+
+digest = hashlib.sha256()
+compressed = bytearray()
+with open(sys.argv[1], "rb") as image:
+    if image.read(8) != b"\x89PNG\r\n\x1a\n":
+        raise ValueError("Screenshot is not a PNG")
+    while True:
+        header = image.read(8)
+        if len(header) != 8:
+            raise ValueError("Screenshot PNG is truncated")
+        length, kind = struct.unpack(">I4s", header)
+        data = image.read(length)
+        crc = image.read(4)
+        if len(data) != length or len(crc) != 4:
+            raise ValueError("Screenshot PNG chunk is truncated")
+        if kind in (b"IHDR", b"PLTE", b"tRNS"):
+            digest.update(kind + data)
+        elif kind == b"IDAT":
+            compressed.extend(data)
+        elif kind == b"IEND":
+            break
+digest.update(zlib.decompress(compressed))
+print(digest.hexdigest())
+PY
 }
 
 shoot() {
   local name=$1; shift
   launch "$name" "$@"
-  sleep 1.5
-  # CI simulators render on the CPU and can be slow to show the first frame:
-  # a blank launch screen compresses to a tiny PNG, so retry until it's real.
-  for _ in 1 2 3 4 5 6; do
+  local deadline=$((SECONDS + 60))
+  local previous="" stable=0 size signature
+  # Static demo mode freezes ambient motion. Wait for three matching nonblank
+  # frames so a slow CPU-rendered simulator can finish its entrance transitions.
+  while [ "$SECONDS" -lt "$deadline" ]; do
     xcrun simctl io "$UDID" screenshot "$OUT/$name.png" >/dev/null 2>&1
-    local size
     size=$(stat -f%z "$OUT/$name.png")
-    if [ "$size" -gt 400000 ]; then break; fi
-    echo "  … $name still launching ($size bytes)"
-    sleep 6
+    if [ "$size" -gt 400000 ]; then
+      signature=$(image_signature "$OUT/$name.png")
+      if [ "$signature" = "$previous" ]; then
+        stable=$((stable + 1))
+      else
+        stable=1
+      fi
+      previous=$signature
+      if [ "$stable" -ge 3 ]; then
+        echo "  📸 $name (three stable frames)"
+        return 0
+      fi
+    else
+      previous=""
+      stable=0
+      echo "  … $name still launching ($size bytes)"
+    fi
+    sleep 2
   done
-  echo "  📸 $name"
+  # Keep the last frame in OUT so upload-artifact can help diagnose the failure.
+  echo "  ✗ $name did not produce three stable nonblank frames within 60 seconds" >&2
+  return 1
 }
 
 # Warm-up launch so the first real shot isn't caught mid-launch.

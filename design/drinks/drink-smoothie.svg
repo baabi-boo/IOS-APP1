@@ -47,6 +47,6 @@
   <!-- Jar collar thread lines & gloss -->
   <path d="M78 114 L81 182" stroke="#FFFDF8" stroke-width="4.68" stroke-linecap="round" opacity="0.78"/>
   <path d="M80 74 L160 74 L160 88 C172 96 174 114 174 134 L170 190 C169 205 71 205 70 190 L66 134 C66 114 68 96 80 88 Z" fill="none" stroke="#342638" stroke-opacity="0.78" stroke-width="3.02" stroke-linejoin="round"/>
-  <line x1="78" y1="81" x2="162" y2="81" stroke="#342638" stroke-opacity="0.78" stroke-width="1.87" stroke-opacity="0.5"/>
+  <line x1="78" y1="81" x2="162" y2="81" stroke="#342638" stroke-opacity="0.78" stroke-width="1.87"/>
 </g>
 </svg>
